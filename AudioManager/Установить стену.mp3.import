@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://caaopovxnvvu1"
+path="res://.godot/imported/Установить стену.mp3-2933c2302a919abd2daef10a373a652b.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Установить стену.mp3"
+dest_files=["res://.godot/imported/Установить стену.mp3-2933c2302a919abd2daef10a373a652b.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
