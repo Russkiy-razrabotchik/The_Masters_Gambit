@@ -69,7 +69,15 @@ func try_trigger_round_event(game_ref: Node) -> bool:
 	last_event_id = selected
 
 	var event_data: Dictionary = events[selected]
-
+	var audio: Node = game.audio_manager
+	var positive: bool = bool(event_data["positive"])
+	var event_name: String = str(event_data["title"]).to_lower()
+	var is_tavern_event := "таверн" in event_name or "пир" in event_name
+	if is_instance_valid(audio):
+		audio.play_event_sound("open")
+		audio.play_event_sound("positive" if positive else "negative")
+		if is_tavern_event:
+			audio.start_tavern_event()
 
 	event_started.emit(
 		str(event_data["title"]),
@@ -81,6 +89,9 @@ func try_trigger_round_event(game_ref: Node) -> bool:
 		str(event_data["description"]),
 		bool(event_data["positive"]), popup_duration
 	)
+
+	if is_instance_valid(audio) and is_tavern_event:
+		audio.stop_tavern_event()
 
 	_apply_event(event_data)
 
@@ -129,6 +140,8 @@ func _apply_event(event: Dictionary) -> void:
 			if is_instance_valid(game.wall_stand):
 				game.wall_stand.set_wall_count(game.walls_left[0])
 		"earthquake":
+			if is_instance_valid(game.audio_manager):
+				game.audio_manager.play_event_sound("earthquake")
 			_destroy_random_walls()
 
 

@@ -7,7 +7,6 @@ signal wall_rotated
 signal wall_removed
 signal bonus1_collected
 signal bonus3_collected
-signal bonus4_collected
 
 const BoardWidth = 11
 const BoardHeight = 9
@@ -15,7 +14,7 @@ const Cell = 55
 const Gap = 2
 
 const HorizontalWallLength = 135.0
-const VerticalWallLength = 140.0
+const VerticalWallLength = 167.0
 const WallThickness = 28.0
 
 var tiles = [
@@ -38,7 +37,6 @@ var wall2 = preload("res://Спрайты/Доска/wall2.png")
 var wall_scene = preload("res://wall.tscn")
 
 # Все текстуры бонусных клеток можно менять в Inspector.
-# Для первых четырёх бонусов сохранены прежние изображения по умолчанию.
 @export_group("Спрайты бонусов")
 @export var score_bonus_texture: Texture2D = preload("res://Спрайты/Доска/bonus1.png")
 @export var treasure_texture: Texture2D = preload("res://Спрайты/Доска/bonus2.png")
@@ -72,6 +70,15 @@ var bonus_collected = {}
 var bonus_animating = {}
 var bonus_flip_scale = {}
 
+@export_group("Плитки боя")
+@export var magma_texture: Texture2D = preload("res://Спрайты/Доска/final_magma.png")
+@export var poison_texture: Texture2D = preload("res://Спрайты/Доска/tile6.png")
+var combat_tiles: Dictionary = {}
+var final_layout_active := false
+var saved_final_walls: Array = []
+var saved_final_wall_nodes: Array[Sprite2D] = []
+var saved_final_visibility: Dictionary = {}
+
 var tile_map = []
 var available_cells: Array[Vector2i] = []
 var player_cell = Vector2i(5, 8)
@@ -87,7 +94,6 @@ var teleport_mode = false
 var current_player = 1
 var walls_left = [10, 10]
 
-
 # Создание и отрисовка доски
 
 func _ready():
@@ -102,7 +108,6 @@ func _ready():
 	generate_bonuses()
 	queue_redraw()
 
-
 func _process(_delta):
 	var pos = get_local_mouse_position()
 	var step = Cell + Gap
@@ -115,7 +120,6 @@ func _process(_delta):
 	if cell != preview:
 		preview = cell
 		queue_redraw()
-
 
 func _draw():
 	var step = Cell + Gap
@@ -152,6 +156,18 @@ func _draw():
 				else:
 					bonus_tint = get_bonus_fallback_tint(bonus_type)
 
+			if combat_tiles.has(cell):
+				var effect: Dictionary = combat_tiles[cell]
+				if effect.warning:
+					texture = tiles[number]
+					var warning_color := Color("b3c77b") if effect.poison else Color("e4a577")
+					bonus_tint = Color.WHITE.lerp(warning_color, 0.35 + 0.2 * sin(effect.age * 14.0))
+				else:
+					texture = poison_texture if effect.poison else magma_texture
+					if texture == null:
+						texture = tiles[tiles.size() - 1]
+					bonus_tint = Color("8eb463") if effect.poison else Color.WHITE
+
 			var scale_x = bonus_flip_scale.get(cell, 1.0)
 			var width = Cell * scale_x
 
@@ -176,13 +192,12 @@ func _draw():
 				if can_place_wall(preview, horizontal):
 					draw_wall_preview(preview, horizontal)
 
-
 # Бонусные клетки
 
 func get_bonus_texture(bonus_type: int) -> Texture2D:
 	match bonus_type:
 		0:
-			return score_bonus_texture # +25 очков
+			return score_bonus_texture # +15 очков
 		1:
 			return treasure_texture # Сокровище
 		2:
@@ -201,7 +216,6 @@ func get_bonus_texture(bonus_type: int) -> Texture2D:
 			return healing_texture # Восстановление сердца
 	return null
 
-
 func get_bonus_fallback_tint(bonus_type: int) -> Color:
 	match bonus_type:
 		4:
@@ -216,15 +230,12 @@ func get_bonus_fallback_tint(bonus_type: int) -> Color:
 			return Color(1.0, 0.35, 0.48) # Восстановление сердца
 	return Color.WHITE
 
-
 func get_cell_origin(cell: Vector2i) -> Vector2:
 	return Vector2(cell.x * (Cell + Gap), cell.y * (Cell + Gap))
-
 
 func set_bonus_flip(value: float, cell: Vector2i):
 	bonus_flip_scale[cell] = value
 	queue_redraw()
-
 
 func activate_bonus(cell: Vector2i, stepped_on: bool = false):
 	if not bonus_cells.has(cell):
@@ -238,21 +249,12 @@ func activate_bonus(cell: Vector2i, stepped_on: bool = false):
 
 	bonus_animating[cell] = true
 
-	print("Клетка: ", cell)
-	print("Тип бонуса: ", bonus_cells[cell])
-	print("Наступил игрок: ", stepped_on)
-
 	if stepped_on:
 		if bonus_cells[cell] == 0:
-			print("BONUS1 ACTIVATED!")
 			bonus1_collected.emit()
 			show_bonus1_feedback(cell)
 		elif bonus_cells[cell] == 2:
-			print("BONUS3 ACTIVATED!")
 			bonus3_collected.emit()
-		elif bonus_cells[cell] == 3:
-			print("BONUS4 ACTIVATED!")
-			bonus4_collected.emit()
 
 		bonus_collected[cell] = true
 
@@ -282,11 +284,10 @@ func activate_bonus(cell: Vector2i, stepped_on: bool = false):
 
 	bonus_animating.erase(cell)
 
-
 func show_bonus1_feedback(cell: Vector2i) -> void:
 	var label := Label.new()
 
-	label.text = "+25"
+	label.text = "+15"
 	label.position = Vector2(
 		cell.x * (Cell + Gap) - 42,
 		cell.y * (Cell + Gap) - 30
@@ -330,8 +331,6 @@ func generate_bonuses():
 
 	cells.shuffle()
 
-	# 0 — старый бонус очков
-	# 1 — сокровище (новый)
 	# 2 — Bonus3, выбор прокачки
 	# 3 — Bonus4, дуэль
 	# 4 — ловушка, 5 — портал, 6 — случайный бафф, 7 — проклятие, 8 — лечение
@@ -350,11 +349,6 @@ func generate_bonuses():
 	var index := 0
 	for bonus_type in range(counts.size()):
 		for i in range(counts[bonus_type]):
-			if index >= cells.size():
-				push_warning("Board: количество бонусов больше свободных клеток. Остальные бонусы не созданы.")
-				queue_redraw()
-				return
-
 			var cell: Vector2i = cells[index]
 			bonus_cells[cell] = bonus_type
 			bonus_opened[cell] = false
@@ -363,7 +357,6 @@ func generate_bonuses():
 			index += 1
 
 	queue_redraw()
-
 
 # Возвращает бонусы, которые игрок ещё не открывал.
 func get_hidden_bonus_cells() -> Array[Vector2i]:
@@ -374,7 +367,6 @@ func get_hidden_bonus_cells() -> Array[Vector2i]:
 			cells.append(cell)
 
 	return cells
-
 
 # Подсказки и управление
 
@@ -408,7 +400,6 @@ func draw_arrow(cell: Vector2i, pos: Vector2):
 	)
 
 	draw_set_transform(Vector2.ZERO)
-
 
 func draw_wall_preview(cell: Vector2i, is_horizontal: bool):
 	var texture = wall1
@@ -444,7 +435,6 @@ func draw_wall_preview(cell: Vector2i, is_horizontal: bool):
 	)
 
 	draw_set_transform(Vector2.ZERO)
-
 
 func _input(event):
 	if not (event is InputEventMouseButton and event.pressed):
@@ -520,7 +510,6 @@ func _input(event):
 		if current_player == 2:
 			wall_clicked.emit(cell, horizontal)
 
-
 # Работа со стенами
 
 func can_place_wall(cell: Vector2i, h: bool) -> bool:
@@ -546,7 +535,6 @@ func can_place_wall(cell: Vector2i, h: bool) -> bool:
 
 	return true
 
-
 func add_wall(cell: Vector2i, h: bool, player_number: int):
 	walls.append([cell, h, player_number])
 
@@ -562,7 +550,6 @@ func add_wall(cell: Vector2i, h: bool, player_number: int):
 	wall_nodes.append(wall)
 
 	queue_redraw()
-
 
 func remove_wall(index: int, animate: bool = true):
 	if index < 0 or index >= walls.size():
@@ -587,13 +574,11 @@ func remove_wall(index: int, animate: bool = true):
 
 	queue_redraw()
 
-
 func remove_last_wall():
 	if walls.is_empty():
 		return
 
 	remove_wall(walls.size() - 1, false)
-
 
 func is_blocked(a: Vector2i, b: Vector2i) -> bool:
 	for wall in walls:
@@ -612,13 +597,59 @@ func is_blocked(a: Vector2i, b: Vector2i) -> bool:
 
 	return false
 
-
 func highlight_cells(cells: Array[Vector2i], current_cell: Vector2i):
 	available_cells = cells
 	player_cell = current_cell
 	queue_redraw()
 
-
 func update_wall_count(player_number: int, count: int):
 	walls_left[player_number - 1] = count
+	queue_redraw()
+
+func begin_final_layout() -> void:
+	if final_layout_active:
+		return
+	final_layout_active = true
+	saved_final_walls = walls.duplicate(true)
+	saved_final_wall_nodes = wall_nodes.duplicate()
+	saved_final_visibility.clear()
+	for wall in wall_nodes:
+		if is_instance_valid(wall):
+			saved_final_visibility[wall] = wall.visible
+			wall.hide()
+	walls.clear()
+	wall_nodes.clear()
+	for cell in [Vector2i(1, 7), Vector2i(3, 6), Vector2i(6, 6), Vector2i(8, 7)]:
+		add_wall(cell, true, 2)
+	queue_redraw()
+
+func end_final_layout() -> void:
+	if not final_layout_active:
+		return
+	for wall in wall_nodes:
+		if is_instance_valid(wall):
+			wall.queue_free()
+	walls = saved_final_walls.duplicate(true)
+	wall_nodes = saved_final_wall_nodes.duplicate()
+	for wall in wall_nodes:
+		if is_instance_valid(wall):
+			wall.visible = saved_final_visibility.get(wall, true)
+	saved_final_walls.clear()
+	saved_final_wall_nodes.clear()
+	saved_final_visibility.clear()
+	final_layout_active = false
+	clear_combat_tiles()
+
+func set_combat_tile(cell: Vector2i, poison: bool, warning: bool, age: float) -> void:
+	if cell.x < 0 or cell.x >= BoardWidth or cell.y < 0 or cell.y >= BoardHeight:
+		return
+	combat_tiles[cell] = {"poison": poison, "warning": warning, "age": age}
+	queue_redraw()
+
+func clear_combat_tile(cell: Vector2i) -> void:
+	combat_tiles.erase(cell)
+	queue_redraw()
+
+func clear_combat_tiles() -> void:
+	combat_tiles.clear()
 	queue_redraw()

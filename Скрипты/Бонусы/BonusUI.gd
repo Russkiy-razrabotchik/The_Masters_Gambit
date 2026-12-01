@@ -32,11 +32,9 @@ signal stat_changed(stat_name: String, value: int)
 var token_overlay: Control
 var token_sprites: Dictionary = {}
 
-
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	setup_tokens.call_deferred()
-
 
 func setup_tokens() -> void:
 	if size.x <= 0 or size.y <= 0:
@@ -74,7 +72,6 @@ func setup_tokens() -> void:
 
 	update_tokens()
 
-
 func get_bonus_texture(stat_name: String) -> Texture2D:
 	match stat_name:
 		"bon_pow":
@@ -83,22 +80,19 @@ func get_bonus_texture(stat_name: String) -> Texture2D:
 		"bon_her":
 			return token_her
 
-		# Для щита и брони используются текстуры из противоположных полей инспектора.
 		"bon_shi":
-			return token_bro
+			return token_shi
 
 		"bon_bro":
-			return token_shi
+			return token_bro
 
 		"bon_crit":
 			return token_crit
 
 	return null
 
-
 func get_token_y(stat_name: String) -> float:
 	return ROW_Y.get(stat_name, 0.0)
-
 
 func get_bonus_stat(stat_name: String) -> int:
 	if not stats.has(stat_name):
@@ -106,7 +100,6 @@ func get_bonus_stat(stat_name: String) -> int:
 		return 0
 
 	return int(stats[stat_name])
-
 
 func set_bonus_stat(stat_name: String, value: int) -> void:
 	if not stats.has(stat_name):
@@ -124,14 +117,12 @@ func set_bonus_stat(stat_name: String, value: int) -> void:
 	update_tokens()
 	stat_changed.emit(stat_name, new_value)
 
-
 func add_bonus_stat(stat_name: String, amount: int = 1) -> void:
 	if not stats.has(stat_name):
 		push_warning("Неизвестная характеристика: " + stat_name)
 		return
 
 	set_bonus_stat(stat_name, int(stats[stat_name]) + amount)
-
 
 func update_tokens() -> void:
 	if not is_instance_valid(token_overlay) or size.x <= 0 or size.y <= 0:
@@ -158,8 +149,10 @@ func update_tokens() -> void:
 			elif not sprite.visible:
 				_show_token(sprite)
 
-
 func _show_token(sprite: TextureRect) -> void:
+	var audio := get_node_or_null("../../AudioManager")
+	if is_instance_valid(audio) and audio.has_method("play_bonus"):
+		audio.call("play_bonus", "token")
 	sprite.show()
 	sprite.scale = Vector2(0.25, 0.25)
 	sprite.modulate.a = 0.0
@@ -169,13 +162,11 @@ func _show_token(sprite: TextureRect) -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_property(sprite, "modulate:a", 1.0, 0.22)
 
-
 func can_upgrade(stat_name: String) -> bool:
 	if not stats.has(stat_name):
 		return false
-
+ 
 	return get_bonus_stat(stat_name) < MAX_BONUS
-
 
 func get_all_stats() -> Dictionary:
 	return stats.duplicate()

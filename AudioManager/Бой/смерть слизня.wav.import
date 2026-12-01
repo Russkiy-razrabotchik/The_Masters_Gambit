@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c4lyiukc741l5"
+path="res://.godot/imported/смерть слизня.wav-92c92315da6051ca77ec1e5048843be2.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бой/смерть слизня.wav"
+dest_files=["res://.godot/imported/смерть слизня.wav-92c92315da6051ca77ec1e5048843be2.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

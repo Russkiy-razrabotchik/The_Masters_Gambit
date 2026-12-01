@@ -33,14 +33,10 @@ var base_y: float = 0.0
 var is_walking: bool = false
 
 
-# Запуск
-
 func _ready() -> void:
 	randomize()
 	_start_cycle()
 
-
-# Цикл появления
 
 func _start_cycle() -> void:
 	while true:
@@ -52,8 +48,6 @@ func _start_cycle() -> void:
 		if not is_walking:
 			_spawn_person()
 
-
-# Создание персонажа
 
 func _spawn_person() -> void:
 	var textures: Array[Texture2D] = [
@@ -90,7 +84,6 @@ func _spawn_person() -> void:
 	# Разворачиваем спрайт по направлению движения.
 	current_person.flip_h = direction < 0
 
-	# Размер и прозрачность.
 	current_person.scale = Vector2.ONE * person_scale
 	current_person.modulate.a = person_opacity
 
@@ -101,15 +94,11 @@ func _spawn_person() -> void:
 	is_walking = true
 
 
-# Движение
-
 func _process(delta: float) -> void:
 	if not is_walking or not is_instance_valid(current_person):
 		return
 
 	animation_time += delta
-
-	# Движение по горизонтали.
 	current_person.position.x += direction * walk_speed * delta
 
 	# Небольшое покачивание вверх и вниз.
@@ -122,7 +111,6 @@ func _process(delta: float) -> void:
 		animation_time * wave_speed * TAU
 	) * tilt_amount
 
-	# Проверяем выход за экран.
 	var screen_width: float = get_viewport_rect().size.x
 
 	if direction > 0 and current_person.position.x > screen_width + screen_margin:
@@ -131,8 +119,6 @@ func _process(delta: float) -> void:
 	elif direction < 0 and current_person.position.x < -screen_margin:
 		_remove_person()
 
-
-# Удаление
 
 func _remove_person() -> void:
 	if is_instance_valid(current_person):

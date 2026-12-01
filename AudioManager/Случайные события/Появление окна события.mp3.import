@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://ceuhh6ph6nt87"
+path="res://.godot/imported/Появление окна события.mp3-c87f81d70a0b199501fe6056888c28f8.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Случайные события/Появление окна события.mp3"
+dest_files=["res://.godot/imported/Появление окна события.mp3-c87f81d70a0b199501fe6056888c28f8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

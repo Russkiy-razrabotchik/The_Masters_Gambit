@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dr61xdk0rwt7"
+path="res://.godot/imported/Б.mp3-a2fc8ae3f80e7474a33d731757d7b92e.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Случайные события/Б.mp3"
+dest_files=["res://.godot/imported/Б.mp3-a2fc8ae3f80e7474a33d731757d7b92e.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

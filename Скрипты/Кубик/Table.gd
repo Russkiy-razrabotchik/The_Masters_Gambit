@@ -5,7 +5,7 @@ extends Node3D
 var dice: RigidBody3D
 var result_label: Label
 
-
+ 
 func _ready():
 	dice = get_node(dice_path) as RigidBody3D
 	dice.scale = Vector3(0.5, 0.5, 0.5)

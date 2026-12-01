@@ -24,7 +24,6 @@ var block_taken: bool = false
 @export var hover_scale: float = 1.05
 @export var hover_speed: float = 0.15
 
-
 func _ready():
 	original_position = position
 	original_scale = scale
@@ -34,7 +33,6 @@ func _ready():
 	update_visual()
 	update_hover_text()
 
-
 func update_visual():
 	var visible_count = int(ceil(total_walls / 4.0))
 
@@ -43,7 +41,6 @@ func update_visual():
 
 	wall_count_label.text = str(total_walls)
 
-
 func set_wall_count(count: int):
 	total_walls = clampi(count, 0, 12)
 	update_visual()
@@ -51,7 +48,6 @@ func set_wall_count(count: int):
 func _on_mouse_entered():
 	animate_scale(original_scale * hover_scale)
 	show_hover_text()
-
 
 func _on_mouse_exited():
 	animate_scale(original_scale)
@@ -77,7 +73,6 @@ func show_hover_text():
 		1.0,
 		0.2
 	)
-
 
 func hide_hover_text():
 	if text_tween:
@@ -106,7 +101,6 @@ func animate_scale(target_scale: Vector2):
 	hover_tween = create_tween()
 	hover_tween.tween_property(self, "scale", target_scale, hover_speed)
 
-
 # Тряска при нажатии
 func shake():
 	if shake_tween and shake_tween.is_running():
@@ -127,7 +121,6 @@ func update_hover_text():
 		hover_label.text = "Убрать блок"
 	else:
 		hover_label.text = "Взять блок"
-		
 
 func _input_event(_viewport, event, _shape_idx):
 	if event is InputEventMouseButton:

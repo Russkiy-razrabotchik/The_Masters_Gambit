@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c7bdvh2ar88di"
+path="res://.godot/imported/главное меню.mp3-4352b64b1dfb30d384f4d7e684ed3ae4.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Музыка/главное меню.mp3"
+dest_files=["res://.godot/imported/главное меню.mp3-4352b64b1dfb30d384f4d7e684ed3ae4.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

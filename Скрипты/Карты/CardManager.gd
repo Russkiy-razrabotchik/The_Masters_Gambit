@@ -1,8 +1,5 @@
 extends Node
 
-
-## Игровые эффекты остаются в Game.gd.
-
 signal card_selected(card_node: Control)
 
 @export_group("Сцена карт")
@@ -21,6 +18,9 @@ signal card_selected(card_node: Control)
 @export var hover_scale: float = 1.15
 @export var hover_duration: float = 0.15
 
+@export_group("Вероятности карт")
+@export_range(0.0, 1.0, 0.01) var duel_card_chance: float = 0.05
+
 var game: Node
 var card_container: Control
 var card_template: Control
@@ -33,9 +33,6 @@ var max_cards: int = 2
 
 var player_cards: Array[Control] = []
 var active_card_node: Control
-
-
-# Подключение и настройки
 
 func setup(
 	game_ref: Node,
@@ -66,16 +63,33 @@ func setup(
 	card_template.visible = false
 	return true
 
+func _pick_card_type() -> String:
+	var regular_cards: Array[String] = []
 
-# Рука игрока
+	for card_type in card_types:
+		if card_type != "duel":
+			regular_cards.append(card_type)
+
+	var has_duel_card: bool = card_types.has("duel")
+
+	if has_duel_card and randf() < clampf(duel_card_chance, 0.0, 1.0):
+		return "duel"
+
+	if not regular_cards.is_empty():
+		return regular_cards.pick_random()
+
+	if has_duel_card:
+		return "duel"
+
+	return ""
 
 func draw_card() -> Control:
 	if card_container == null or card_template == null:
-		push_warning("CardManager: сначала вызови setup().")
+		push_warning("Сначала вызови setup().")
 		return null
 
 	if card_types.is_empty():
-		push_warning("CardManager: список card_types пуст.")
+		push_warning("Список card_types пуст.")
 		return null
 
 	while player_cards.size() >= max_cards:
@@ -83,15 +97,18 @@ func draw_card() -> Control:
 		if is_instance_valid(old_card):
 			old_card.queue_free()
 
-	var card_type: String = card_types.pick_random()
+	var card_type: String = _pick_card_type()
+	if card_type.is_empty():
+		push_warning("Не удалось выбрать карту.")
+		return null
 
 	if not card_textures.has(card_type):
-		push_warning("CardManager: нет текстуры для карты " + card_type)
+		push_warning("Нет текстуры для карты " + card_type)
 		return null
 
 	var new_card := card_template.duplicate() as Control
 	if new_card == null:
-		push_error("CardManager: не удалось создать копию шаблона карты.")
+		push_error("Не удалось создать копию шаблона карты.")
 		return null
 
 	card_container.add_child(new_card)
@@ -122,9 +139,9 @@ func draw_card() -> Control:
 	new_card.mouse_exited.connect(_on_card_mouse_exited.bind(new_card))
 
 	player_cards.append(new_card)
+	_play_card_sound("draw")
 	await arrange_hand(new_card)
 	return new_card
-
 
 func arrange_hand(new_card: Control = null) -> void:
 	if player_cards.is_empty():
@@ -168,7 +185,6 @@ func arrange_hand(new_card: Control = null) -> void:
 
 	await tween.finished
 
-
 func remove_card(card_node: Control) -> void:
 	if not is_instance_valid(card_node):
 		return
@@ -177,6 +193,7 @@ func remove_card(card_node: Control) -> void:
 	if active_card_node == card_node:
 		active_card_node = null
 
+	_play_card_sound("disappear")
 	var tween := create_tween().set_parallel()
 	tween.tween_property(
 		card_node, "position", card_node.position + Vector2(0, 100), draw_duration
@@ -190,24 +207,17 @@ func remove_card(card_node: Control) -> void:
 
 	await arrange_hand()
 
-
 func set_active_card(card_node: Control) -> void:
 	active_card_node = card_node
-
 
 func clear_active_card() -> void:
 	active_card_node = null
 
-
 func get_cards() -> Array[Control]:
 	return player_cards.duplicate()
 
-
 func get_card_count() -> int:
 	return player_cards.size()
-
-
-# Подсказки и управление картами
 
 func _create_tooltip(card_node: Control, card_type: String) -> void:
 	var tooltip := PanelContainer.new()
@@ -240,23 +250,21 @@ func _create_tooltip(card_node: Control, card_type: String) -> void:
 	tooltip.add_child(label)
 	card_node.add_child(tooltip)
 
-
 func _show_tooltip(card_node: Control, shown: bool) -> void:
 	var tooltip := card_node.get_node_or_null("CardTooltip")
 	if tooltip != null:
 		tooltip.visible = shown
 
-
 func _on_card_gui_input(event: InputEvent, card_node: Control) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		card_node.accept_event()
+		_play_card_sound("select")
 		card_selected.emit(card_node)
 
-
 func _on_card_mouse_entered(card_node: Control) -> void:
+	_play_card_sound("hover")
 	_show_tooltip(card_node, true)
 	_animate_hover_scale(card_node, Vector2(hover_scale, hover_scale))
-
 
 func _on_card_mouse_exited(card_node: Control) -> void:
 	_show_tooltip(card_node, false)
@@ -266,9 +274,12 @@ func _on_card_mouse_exited(card_node: Control) -> void:
 		target_scale = Vector2(hover_scale, hover_scale)
 
 	_animate_hover_scale(card_node, target_scale)
-
-
+ 
 func _animate_hover_scale(card_node: Control, target_scale: Vector2) -> void:
 	create_tween().tween_property(
 		card_node, "scale", target_scale, hover_duration
 	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _play_card_sound(sound_name: String) -> void:
+	if is_instance_valid(game) and is_instance_valid(game.audio_manager):
+		game.audio_manager.play_card_sound(sound_name)

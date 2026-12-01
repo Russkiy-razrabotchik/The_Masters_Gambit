@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://df6e5c4fwnmux"
+path="res://.godot/imported/Получение новой карты.ogg-cf5ea75b40dac31c231bf37afe96c257.oggvorbisstr"
+
+[deps]
+
+source_file="res://AudioManager/Карты/Получение новой карты.ogg"
+dest_files=["res://.godot/imported/Получение новой карты.ogg-cf5ea75b40dac31c231bf37afe96c257.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

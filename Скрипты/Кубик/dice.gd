@@ -5,8 +5,6 @@ extends Control
 @onready var dice_sprite: TextureRect = $DiceSprite
 
 
-# Настройки кубика
-
 var white_dice_textures = [
 	preload("res://Спрайты/Кубик/white_1.png"),
 	preload("res://Спрайты/Кубик/white_2.png"),
@@ -38,7 +36,7 @@ func roll_dice(player_number: int) -> int:
 
 	rolling = true
 	visible = true
-
+ 
 	var audio_manager = get_tree().get_first_node_in_group("game_audio")
 	if audio_manager != null:
 		audio_manager.play_dice()
@@ -60,7 +58,7 @@ func roll_dice(player_number: int) -> int:
 
 		await get_tree().create_timer(delay).timeout
 
-	var result = randi_range(1, 3)
+	var result = _get_weighted_result()
 
 	if force_one_action:
 		result = 1
@@ -93,3 +91,12 @@ func roll_dice(player_number: int) -> int:
 	rolling = false
 
 	return result
+
+
+func _get_weighted_result() -> int:
+	var roll := randf()
+	if roll < 0.4:
+		return 1
+	if roll < 0.8:
+		return 2
+	return 3

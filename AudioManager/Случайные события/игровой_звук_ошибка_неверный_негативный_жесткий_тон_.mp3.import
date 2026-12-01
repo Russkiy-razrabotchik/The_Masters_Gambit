@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://cocm61q0rjvpq"
+path="res://.godot/imported/игровой_звук_ошибка_неверный_негативный_жесткий_тон_.mp3-5a1af7bd83cc0f98bac2c4709b87bb47.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Случайные события/игровой_звук_ошибка_неверный_негативный_жесткий_тон_.mp3"
+dest_files=["res://.godot/imported/игровой_звук_ошибка_неверный_негативный_жесткий_тон_.mp3-5a1af7bd83cc0f98bac2c4709b87bb47.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

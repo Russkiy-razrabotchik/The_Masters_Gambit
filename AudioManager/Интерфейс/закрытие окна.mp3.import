@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://dv61xaog6ehfv"
+path="res://.godot/imported/закрытие окна.mp3-a544b605048b2d0ec2f127623b65affb.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Интерфейс/закрытие окна.mp3"
+dest_files=["res://.godot/imported/закрытие окна.mp3-a544b605048b2d0ec2f127623b65affb.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

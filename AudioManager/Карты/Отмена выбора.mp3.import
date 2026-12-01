@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://3ev5xejmtojx"
+path="res://.godot/imported/Отмена выбора.mp3-3c9f946aab4ea92baf5bb491eb29a2a8.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Карты/Отмена выбора.mp3"
+dest_files=["res://.godot/imported/Отмена выбора.mp3-3c9f946aab4ea92baf5bb491eb29a2a8.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

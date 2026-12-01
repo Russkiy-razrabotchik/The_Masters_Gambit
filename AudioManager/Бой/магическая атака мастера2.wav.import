@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dvo0vibfeep8i"
+path="res://.godot/imported/магическая атака мастера2.wav-9fc35608e43b01d09d496e165f4fd27a.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бой/магическая атака мастера2.wav"
+dest_files=["res://.godot/imported/магическая атака мастера2.wav-9fc35608e43b01d09d496e165f4fd27a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

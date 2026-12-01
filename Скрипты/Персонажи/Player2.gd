@@ -24,7 +24,6 @@ func _ready():
 
 	update_position()
 
-
 func update_position():
 	var step = Cell + Gap
 
@@ -32,7 +31,6 @@ func update_position():
 		grid_position.x * step + Cell / 2.0,
 		grid_position.y * step + Cell / 2.0
 	)
-
 
 func move_to(new_cell: Vector2i):
 	if moving:

@@ -5,11 +5,11 @@ extends Control
 @onready var dice_sprite: TextureRect = $DiceSprite
 
 var dice_textures = [
-	preload("res://Спрайты/Кубик/dice1.png"),
-	preload("res://Спрайты/Кубик/dice2.png"),
-	preload("res://Спрайты/Кубик/dice3.png")
+	preload("res://Спрайты/Кубик/white_1.png"),
+	preload("res://Спрайты/Кубик/white_2.png"),
+	preload("res://Спрайты/Кубик/white_3.png")
 ]
-
+ 
 var rolling = false
 
 
@@ -37,7 +37,7 @@ func roll_dice() -> int:
 		dice_sprite.texture = dice_textures[randi_range(0, 2)]
 		await get_tree().create_timer(0.07).timeout
 
-	var result = randi_range(1, 3)
+	var result = _get_weighted_result()
 	dice_sprite.texture = dice_textures[result - 1]
 
 	await get_tree().create_timer(0.7).timeout
@@ -57,3 +57,12 @@ func roll_dice() -> int:
 	rolling = false
 
 	return result
+
+
+func _get_weighted_result() -> int:
+	var roll := randf()
+	if roll < 0.4:
+		return 1
+	if roll < 0.8:
+		return 2
+	return 3

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://darh2lssgsmv7"
+path="res://.godot/imported/Землятресение.mp3-76407ad4c6d59e217a0570a14bf4e630.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Случайные события/Землятресение.mp3"
+dest_files=["res://.godot/imported/Землятресение.mp3-76407ad4c6d59e217a0570a14bf4e630.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

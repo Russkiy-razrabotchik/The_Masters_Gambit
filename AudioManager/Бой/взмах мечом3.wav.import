@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dil2utto6oxbf"
+path="res://.godot/imported/взмах мечом3.wav-e17dd1271d1ca27f18cfba1b9aa4788c.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бой/взмах мечом3.wav"
+dest_files=["res://.godot/imported/взмах мечом3.wav-e17dd1271d1ca27f18cfba1b9aa4788c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

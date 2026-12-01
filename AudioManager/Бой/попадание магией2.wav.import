@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bhwyomrfq18or"
+path="res://.godot/imported/попадание магией2.wav-a9a21a0d3546b74d2a5ca60afb6ddbdf.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бой/попадание магией2.wav"
+dest_files=["res://.godot/imported/попадание магией2.wav-a9a21a0d3546b74d2a5ca60afb6ddbdf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

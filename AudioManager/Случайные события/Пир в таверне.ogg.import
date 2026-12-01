@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bt22ufgqd3212"
+path="res://.godot/imported/Пир в таверне.ogg-246ba439311da80de678fde952c5b826.oggvorbisstr"
+
+[deps]
+
+source_file="res://AudioManager/Случайные события/Пир в таверне.ogg"
+dest_files=["res://.godot/imported/Пир в таверне.ogg-246ba439311da80de678fde952c5b826.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -8,6 +8,7 @@ const Gap = 2
 @export var wall_thickness: float = 28.0
 @export var animation_duration: float = 0.25
 
+var board_position := Vector2.ZERO
 
 func setup(cell: Vector2i, horizontal: bool, wall_texture: Texture2D):
 	texture = wall_texture
@@ -21,6 +22,7 @@ func setup(cell: Vector2i, horizontal: bool, wall_texture: Texture2D):
 		cell.y * step + Cell + Gap / 2.0
 	)
 
+	board_position = position
 	rotation = 0.0 if horizontal else PI / 2.0
 
 	if texture != null:
@@ -32,7 +34,6 @@ func setup(cell: Vector2i, horizontal: bool, wall_texture: Texture2D):
 		)
 
 	play_place_animation()
-
 
 func play_place_animation():
 	var final_position = position

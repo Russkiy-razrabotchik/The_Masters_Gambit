@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://n8dj8vbvw1be"
+path="res://.godot/imported/Выбор карточки.wav-22d440ed630356cc1869a9674115633a.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бонусы/Выбор карточки.wav"
+dest_files=["res://.godot/imported/Выбор карточки.wav-22d440ed630356cc1869a9674115633a.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

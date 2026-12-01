@@ -12,7 +12,7 @@ static func read(path: String) -> Dictionary:
 	var events := {}
 	for entry in json.data:
 		if not valid(entry) or events.has(entry.id):
-			push_warning("Пропущена неверная или повторная запись в " + path)
+			push_warning("Пропущена неверная запись в " + path)
 			continue
 		events[entry.id] = entry
 	return events

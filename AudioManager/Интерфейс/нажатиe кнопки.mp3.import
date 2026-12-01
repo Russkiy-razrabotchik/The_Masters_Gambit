@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://beq47rrfrgpua"
+path="res://.godot/imported/нажатиe кнопки.mp3-39cfaaa95831653d6f3f9bc5be1b3cae.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Интерфейс/нажатиe кнопки.mp3"
+dest_files=["res://.godot/imported/нажатиe кнопки.mp3-39cfaaa95831653d6f3f9bc5be1b3cae.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

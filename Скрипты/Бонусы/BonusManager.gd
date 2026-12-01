@@ -11,11 +11,11 @@ signal choice_finished
 @export var bonus_card_crit: Texture2D
 
 @export_group("Описания при наведении")
-@export_multiline var desc_pow = "+5 урона в дуэли за каждый жетон."
-@export_multiline var desc_her = "+10 максимального HP в дуэли за каждый жетон."
-@export_multiline var desc_shi = "+5% к шансу полностью заблокировать удар за жетон."
-@export_multiline var desc_bro = "Снижает входящий урон на 2 за жетон, минимум 1 урон."
-@export_multiline var desc_crit = "+5% к шансу крита за жетон. Крит наносит 150% урона."
+@export_multiline var desc_pow = "+2 к урону"
+@export_multiline var desc_her = "+10 к HP"
+@export_multiline var desc_shi = "+5% к защите"
+@export_multiline var desc_bro = "−1 входящего урона"
+@export_multiline var desc_crit = "+5% к криту"
 
 @onready var overlay: Control = $DarkOverlay
 @onready var cards: Array[TextureRect] = [
@@ -29,7 +29,6 @@ var options: Array[String] = []
 var default_label := "Выбери БОНУС"
 var is_open := false
 
-
 func _ready() -> void:
 	visible = false
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -41,7 +40,6 @@ func _ready() -> void:
 		cards[i].mouse_exited.connect(_on_card_hover.bind(i, false))
 
 	default_label = description_label.text
-
 
 func get_card_texture(stat_name: String) -> Texture2D:
 	match stat_name:
@@ -57,7 +55,6 @@ func get_card_texture(stat_name: String) -> Texture2D:
 			return bonus_card_crit
 	return null
 
-
 func get_description(stat_name: String) -> String:
 	match stat_name:
 		"bon_pow":
@@ -71,7 +68,6 @@ func get_description(stat_name: String) -> String:
 		"bon_crit":
 			return desc_crit
 	return ""
-
 
 func get_title(stat_name: String) -> String:
 	match stat_name:
@@ -87,6 +83,12 @@ func get_title(stat_name: String) -> String:
 			return "КРИТИЧЕСКИЙ ШАНС"
 	return "УЛУЧШЕНИЕ"
 
+func _play_ui_sound(sound_name: String) -> void:
+	var game_node := get_tree().current_scene
+	if game_node != null:
+		var manager = game_node.get("audio_manager")
+		if is_instance_valid(manager):
+			manager.play_bonus(sound_name)
 
 func show_choices(new_options: Array[String]) -> void:
 	if is_open:
@@ -94,6 +96,8 @@ func show_choices(new_options: Array[String]) -> void:
 
 	options = new_options.duplicate()
 	is_open = true
+	_play_ui_sound("upgrade_appear")
+	_play_ui_sound("open")
 
 	visible = true
 	modulate.a = 1.0
@@ -126,7 +130,6 @@ func show_choices(new_options: Array[String]) -> void:
 			card, "scale", Vector2.ONE, 0.35
 		).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-
 func _on_card_hover(index: int, hovered: bool) -> void:
 	if not is_open or index >= options.size():
 		return
@@ -144,11 +147,11 @@ func _on_card_hover(index: int, hovered: bool) -> void:
 	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 	if hovered:
+		_play_ui_sound("hover")
 		var stat = options[index]
 		description_label.text = get_title(stat) + "\n" + get_description(stat)
 	else:
 		description_label.text = default_label
-
 
 func _on_card_input(event: InputEvent, index: int) -> void:
 	if not is_open or index >= options.size():
@@ -157,13 +160,15 @@ func _on_card_input(event: InputEvent, index: int) -> void:
 	if event is InputEventMouseButton:
 		if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 			cards[index].accept_event()
+			_play_ui_sound("card_pick")
 			bonus_selected.emit(options[index])
-
 
 func close_choice() -> void:
 	if not is_open:
 		return
 
+	is_open = false
+	_play_ui_sound("close")
 	var tween := create_tween().set_parallel()
 
 	tween.tween_property(self, "modulate:a", 0.0, 0.2)
@@ -175,11 +180,10 @@ func close_choice() -> void:
 			Vector2(0.75, 0.75),
 			0.2
 		)
-
+  
 	await tween.finished
 
 	visible = false
 	modulate.a = 1.0
-	is_open = false
 
 	choice_finished.emit()

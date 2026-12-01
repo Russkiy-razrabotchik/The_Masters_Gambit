@@ -7,8 +7,8 @@ const ArenaScript = preload("res://Скрипты/Бой/DuelArena.gd")
 @export var base_combat_hp: int = 100
 @export var base_combat_damage: int = 10
 @export var hp_per_token: int = 10
-@export var damage_per_token: int = 5
-@export var armor_per_token: int = 2
+@export var damage_per_token: int = 2
+@export var armor_per_token: int = 1
 @export var shield_per_token: float = 0.05
 @export var crit_per_token: float = 0.05
 @export var combat_knockback_force: float = 220.0
@@ -16,8 +16,6 @@ const ArenaScript = preload("res://Скрипты/Бой/DuelArena.gd")
 var duel_number: int = 0
 var arena: Node2D
 
-
-# Дуэль: отвечает за камеру, надписи и результат Bonus4.
 @export_group("Ссылки на сцену")
 @export_node_path("Camera2D") var camera_path: NodePath
 @export_node_path("Node2D") var player_character_path: NodePath = ^"../Board/Игрок"
@@ -33,10 +31,8 @@ var arena: Node2D
 @export var camera_move_time := 0.65
 
 @export_group("Темп сцены")
-@export var intro_pause := 0.25
 @export var ready_duration := 0.65
 @export var fight_duration := 0.55
-@export var result_pause := 0.35
 @export var return_time := 0.55
 
 @export_group("Текст дуэли")
@@ -57,9 +53,6 @@ var running := false
 var fight_layer: CanvasLayer
 var fight_label: Label
 
-
-# Подключение к сцене
-
 func setup(game_node: Node) -> void:
 	game = game_node
 	camera = get_node_or_null(camera_path) as Camera2D
@@ -71,14 +64,11 @@ func setup(game_node: Node) -> void:
 	_create_fight_text()
 
 	if camera == null:
-		push_warning("DuelManager: назначь Camera2D в camera_path Inspector.")
+		push_warning("Камера!")
 	if player_hearts == null:
-		push_warning("DuelManager: не найден контейнер сердец игрока.")
+		push_warning("Сердца_А!")
 	if master_hearts == null:
-		push_warning("DuelManager: не найден контейнер сердец мастера.")
-
-
-# Окно дуэли
+		push_warning("Сердца_М!")
 
 func _create_fight_text() -> void:
 	fight_layer = CanvasLayer.new()
@@ -103,11 +93,12 @@ func _create_fight_text() -> void:
 	fight_label.pivot_offset = Vector2(960, 540)
 	fight_layer.add_child(fight_label)
 
-
-func play_duel() -> void:
+func play_duel(final_boss: bool = false) -> String:
 	if running or game == null:
-		return
+		return ""
 	running = true
+	if is_instance_valid(game.audio_manager):
+		game.audio_manager.play_music("final" if final_boss else "duel")
 	duel_number += 1
 	var previous_animating: bool = game.animating
 	game.animating = true
@@ -142,14 +133,22 @@ func play_duel() -> void:
 		await camera_tween.finished
 	arena = ArenaScript.new()
 	board.add_child(arena)
-	arena.build(game, duel_number, self)
+	arena.build(game, duel_number, self, final_boss)
 	player_character.hide()
 	master_character.hide()
 	await get_tree().physics_frame
-	await _show_word("ГОТОВЫ?", ready_duration, ready_font_size)
-	await _show_word("БОЙ!", fight_duration, fight_font_size)
+	if not final_boss:
+		await _show_word("ГОТОВЫ?", ready_duration, ready_font_size)
+		await _show_word("БОЙ!", fight_duration, fight_font_size)
+	if is_instance_valid(game.audio_manager):
+		game.audio_manager.play_combat("duel_start")
 	arena.start()
 	var loser: String = await arena.finished
+	if is_instance_valid(game.audio_manager):
+		if loser == "player":
+			game.audio_manager.play_combat("duel_lose")
+		else:
+			game.audio_manager.play_combat("duel_win")
 	await get_tree().create_timer(0.9).timeout
 	arena.queue_free()
 	arena = null
@@ -170,10 +169,13 @@ func play_duel() -> void:
 	board.queue_redraw()
 	running = false
 	game.animating = previous_animating
+	if is_instance_valid(game.audio_manager):
+		if final_boss:
+			game.audio_manager.stop_music(1.0)
+		else:
+			game.audio_manager.play_music("board")
 	duel_finished.emit(loser)
-
-
-# Анимации дуэли
+	return loser
 
 func _jerk_character(character: Node2D) -> void:
 	if not is_instance_valid(character):
@@ -186,7 +188,6 @@ func _jerk_character(character: Node2D) -> void:
 	tween.tween_property(character, "position", original + Vector2(-3, 1), 0.045)
 	tween.tween_property(character, "position", original, 0.06)
 	await tween.finished
-
 
 func _show_word(word: String, duration: float, font_size: int) -> void:
 	fight_label.text = word
@@ -228,25 +229,9 @@ func _show_word(word: String, duration: float, font_size: int) -> void:
 	).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	await fade.finished
 
-func _damage_animation(character: Node2D) -> void:
-	if not is_instance_valid(character):
-		return
-
-	var original_position := character.position
-	var original_modulate := character.modulate
-
-	var tween := create_tween()
-	tween.tween_property(character, "position", original_position + Vector2(-8, 0), 0.04)
-	tween.tween_property(character, "position", original_position + Vector2(9, -3), 0.04)
-	tween.tween_property(character, "position", original_position + Vector2(-6, 2), 0.04)
-	tween.tween_property(character, "position", original_position, 0.07)
-	tween.parallel().tween_property(character, "modulate", Color(1.0, 0.35, 0.35), 0.10)
-	tween.tween_property(character, "modulate", original_modulate, 0.18)
-	await tween.finished
-
-
-# Убирает последнее видимое сердечко, не затрагивая текст очков.
 func _remove_one_heart(container: Control) -> void:
+	if is_instance_valid(game) and is_instance_valid(game.audio_manager):
+		game.audio_manager.play_bonus("heart_break")
 	if not is_instance_valid(container):
 		return
 
@@ -267,10 +252,9 @@ func _remove_one_heart(container: Control) -> void:
 			heart.visible = false
 			return
 
-
-# Восстановление здоровья
-
 func restore_one_heart(player_number: int) -> bool:
+	if is_instance_valid(game) and is_instance_valid(game.audio_manager):
+		game.audio_manager.play_bonus("heart_restore")
 	var container: Control = player_hearts if player_number == 1 else master_hearts
 	if not is_instance_valid(container):
 		return false
@@ -297,3 +281,6 @@ func restore_one_heart(player_number: int) -> bool:
 			return true
 
 	return false
+ 
+func play_final_boss() -> String:
+	return await play_duel(true)

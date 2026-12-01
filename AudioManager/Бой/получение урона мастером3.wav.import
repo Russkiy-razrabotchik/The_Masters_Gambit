@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d334vgclvfdyn"
+path="res://.godot/imported/получение урона мастером3.wav-8580543bcf48e1ce73d2416c5bba4370.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бой/получение урона мастером3.wav"
+dest_files=["res://.godot/imported/получение урона мастером3.wav-8580543bcf48e1ce73d2416c5bba4370.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://c4gs0v00iq43n"
+path="res://.godot/imported/Звук исчезновения.mp3-0e49e03ee8fcc6d133754df4e37eed21.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Карты/Звук исчезновения.mp3"
+dest_files=["res://.godot/imported/Звук исчезновения.mp3-0e49e03ee8fcc6d133754df4e37eed21.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

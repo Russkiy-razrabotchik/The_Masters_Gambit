@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://tq4aix8bmnct"
+path="res://.godot/imported/поражение в дуэли.wav-1db97d7c8774699a76d9d4ad35b3774b.sample"
+
+[deps]
+
+source_file="res://AudioManager/Бой/поражение в дуэли.wav"
+dest_files=["res://.godot/imported/поражение в дуэли.wav-1db97d7c8774699a76d9d4ad35b3774b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

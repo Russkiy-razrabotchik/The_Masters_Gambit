@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://br8vlvocmawcm"
+path="res://.godot/imported/Открытие сокровища.mp3-64bef8cfa98ed50729582a5e51a0f2d5.mp3str"
+
+[deps]
+
+source_file="res://AudioManager/Бонусы/Открытие сокровища.mp3"
+dest_files=["res://.godot/imported/Открытие сокровища.mp3-64bef8cfa98ed50729582a5e51a0f2d5.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4
